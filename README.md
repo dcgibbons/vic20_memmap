@@ -36,3 +36,8 @@ For testing with actual hardware, you will need to burn the `vic20_memmap.bin`
 file onto a cartridge EPROM or use a cartridge loader such as the 
 Penultimate Cartridge.
 
+## Screenshots
+
+![Screenshot with 5KB of configured RAM](vice-screenshot-5KB.png)
+
+![Screenshot with 32KB of configured RAM](vice-screenshot-32KB.png)
