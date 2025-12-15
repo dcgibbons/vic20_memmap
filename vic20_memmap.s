@@ -11,6 +11,49 @@
 .include "vic20.inc"
 
 ; ---------------------------------------------------------------------------
+; Macros
+;
+.macro print_str_at row, col, addr
+    clc
+    ldx #row
+    ldy #col
+    jsr PLOT
+    lda #<addr
+    sta ptr_msg
+    lda #>addr
+    sta ptr_msg + 1
+    jsr print_msg
+.endmacro
+
+.macro print_hex_at row, col, addr
+    clc
+    ldx #row
+    ldy #col
+    jsr PLOT
+    lda #CHAR_DOLLAR
+    jsr CHROUT
+    lda addr + 1
+    jsr print_hex
+    lda addr
+    jsr print_hex
+.endmacro
+
+.macro print_kb_at row, col, addr
+    clc
+    ldx #row
+    ldy #col
+    jsr PLOT
+    lda addr + 1
+    lsr
+    lsr
+    jsr print_decimal
+    lda #'k'
+    jsr CHROUT
+    lda #'b'
+    jsr CHROUT
+.endmacro
+
+; ---------------------------------------------------------------------------
 ; VIC-20 Kernal Memory Locations not defined above
 ;
 SCREEN_PAGE         := $0288    ; Location where the page # of the screen 
@@ -108,91 +151,22 @@ main:
   sta CHROUT
 
   ; print header message
-  clc
-  ldx #0
-  ldy #0
-  jsr PLOT
-  lda #<msg_hello
-  sta ptr_msg 
-  lda #>msg_hello
-  sta ptr_msg + 1
-  jsr print_msg
+  print_str_at 0, 0, msg_hello
 
   ; print screen address
-  clc
-  ldx #5
-  ldy #0
-  jsr PLOT
-  lda #<msg_screen
-  sta ptr_msg
-  lda #>msg_screen
-  sta ptr_msg + 1
-  jsr print_msg
-
-  ldy #16
-  jsr PLOT
-  lda #CHAR_DOLLAR
-  jsr CHROUT
-  lda ptr_screen + 1
-  jsr print_hex
-  lda ptr_screen 
-  jsr print_hex
+  print_str_at 5, 0, msg_screen
+  print_hex_at 5, 16, ptr_screen
   
   ; print color address
-  clc
-  ldx #7
-  ldy #0
-  jsr PLOT
-  lda #<msg_color
-  sta ptr_msg 
-  lda #>msg_color
-  sta ptr_msg + 1
-  jsr print_msg
-
-  ldy #16
-  jsr PLOT
-  lda #CHAR_DOLLAR
-  jsr CHROUT
-  lda ptr_color + 1
-  jsr print_hex
-  lda ptr_color 
-  jsr print_hex 
+  print_str_at 7, 0, msg_color
+  print_hex_at 7, 16, ptr_color
 
   ; print total ram
-  clc
-  ldx #9
-  ldy #0
-  jsr PLOT
-  lda #<msg_total_ram
-  sta ptr_msg
-  lda #>msg_total_ram
-  sta ptr_msg+1
-  jsr print_msg
-
-  ldy #16
-  jsr PLOT
-  lda #CHAR_DOLLAR
-  jsr CHROUT
-  lda total_ram + 1
-  jsr print_hex
-  lda total_ram
-  jsr print_hex
+  print_str_at 9, 0, msg_total_ram
+  print_hex_at 9, 16, total_ram
 
   ; print decimal KB
-  clc
-  ldx #11          ; Row 11
-  ldy #16          ; Column 16
-  jsr PLOT
-  
-  lda total_ram + 1 ; Get High Byte
-  lsr               ; Divide by 4 to get KB (High Byte / 4)
-  lsr
-  jsr print_decimal
-  
-  lda #'k'         ; Print "KB"
-  jsr CHROUT
-  lda #'b'
-  jsr CHROUT
+  print_kb_at 11, 16, total_ram
 
 main_loop:
   jsr wait_for_frame
